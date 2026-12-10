@@ -33,6 +33,9 @@
 
 * { box-sizing: border-box; }
 
+/* O atributo hidden sempre esconde, mesmo em elementos com display próprio (ex.: form em grid) */
+[hidden] { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
