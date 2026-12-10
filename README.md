@@ -47,6 +47,11 @@ img/                prévia do WhatsApp e ícones
 apps-script/Code.gs backend da confirmação (Google Apps Script)
 ```
 
+## Ao editar
+
+Depois de mudar `css/style.css`, `js/config.js` ou `js/app.js`, aumente o número `?v=` desses arquivos no `index.html` (ex.: `?v=3` → `?v=4`).
+Assim quem já abriu o convite recebe a versão nova, em vez da guardada no cache do navegador.
+
 ## Antes de divulgar
 
 1. ~~Atualizar o Apps Script~~ — feito em 10/12/2026 (versão 2 da implantação, mesma URL).
