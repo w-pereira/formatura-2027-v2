@@ -355,8 +355,9 @@
 
   /* ---------------- Confirmação de presença ---------------- */
   var RSVP_KEY = 'fc_rsvp';
+  var ID_KEY = 'fc_rsvp_id'; // identificador deste aparelho: o mesmo em todas as respostas
   var form = $('rsvpForm'), notice = $('notice');
-  var lastSig = '', requestId = '';
+  var memId = '';            // reserva, se o navegador não deixar salvar
 
   for (var n = 0; n <= (C.rsvp.maxAcompanhantes || 0); n++) {
     var o = document.createElement('option');
@@ -392,6 +393,19 @@
     var words = name.split(' ').filter(function (w) { return /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(w); });
     return words.length >= 2 && /^[A-Za-zÀ-ÖØ-öø-ÿ]/.test(name);
   }
+  // Sempre o mesmo identificador para a mesma pessoa neste aparelho.
+  // Assim, ao alterar a resposta, o script atualiza a linha existente em vez de criar outra.
+  function rsvpId() {
+    var saved = store(RSVP_KEY);
+    var id = (saved && saved.id) || store(ID_KEY) || memId;
+    if (!id) { id = uuid(); store(ID_KEY, id); }
+    memId = id;
+    return id;
+  }
+  function setPresenca(v) {
+    each('input[name=presenca]', function (r) { r.checked = r.value === v; });
+    $('companionsRow').hidden = v !== 'sim' || !C.rsvp.maxAcompanhantes;
+  }
   function say(msg, isErr) { notice.textContent = msg; notice.className = 'notice' + (isErr ? ' err' : ''); }
 
   function renderRsvp() {
@@ -410,6 +424,7 @@
       btn.classList.remove('confirmed');
       $('rsvpDone').hidden = true;
       form.hidden = false;
+      $('send').textContent = 'Enviar resposta';
     }
   }
 
@@ -418,6 +433,10 @@
     $('rsvpDone').hidden = true;
     form.hidden = false;
     $('guest').value = saved.name || '';
+    setPresenca(saved.presenca === 'nao' ? 'nao' : 'sim');
+    $('companions').value = saved.acompanhantes || '0';
+    $('note').value = saved.recado || '';
+    $('send').textContent = 'Atualizar resposta';
     say('');
     $('guest').focus();
   };
@@ -432,8 +451,7 @@
     var presenca = presencaValue();
     var acompanhantes = presenca === 'sim' ? $('companions').value : '0';
     var recado = $('note').value.trim().slice(0, 300);
-    var sig = [name, presenca, acompanhantes, recado].join('|');
-    if (sig !== lastSig) { requestId = uuid(); lastSig = sig; }
+    var requestId = rsvpId();
 
     $('send').disabled = true;
     say('Enviando…');
@@ -448,7 +466,7 @@
       });
       var json = res.ok ? await res.json() : null;
       if (!json || json.ok !== true) throw new Error('falhou');
-      store(RSVP_KEY, { name: name, presenca: presenca, acompanhantes: acompanhantes, at: Date.now() });
+      store(RSVP_KEY, { id: requestId, name: name, presenca: presenca, acompanhantes: acompanhantes, recado: recado, at: Date.now() });
       say('');
       renderRsvp();
     } catch (err) {

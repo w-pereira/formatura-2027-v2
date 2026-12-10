@@ -54,7 +54,7 @@ Assim quem já abriu o convite recebe a versão nova, em vez da guardada no cach
 
 ## Antes de divulgar
 
-1. ~~Atualizar o Apps Script~~ — feito em 10/12/2026 (versão 2 da implantação, mesma URL).
+1. ~~Atualizar o Apps Script~~ — feito em 10/12/2026 (versão 3 da implantação, mesma URL).
    Planilha: `Data e hora | Nome completo | Presença | Acompanhantes | Recado | Identificador`, com a linha verde para quem vai.
    O `apps-script/Code.gs` deste repositório é a mesma versão, sem o ID da planilha.
 2. Em `js/config.js`, preencha `evento.endereco` e `evento.mapa` com o endereço do Cenna e, quando souber, `evento.horario`.

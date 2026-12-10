@@ -7,6 +7,7 @@
  * Funciona com as duas versões do convite:
  *   - v1 envia só name e id → a linha entra como "Vai".
  *   - v2 envia também presenca (sim|nao), acompanhantes e recado.
+ * Se o identificador já existe, a linha é atualizada (a pessoa alterou a resposta).
  *
  * Como atualizar:
  * 1. Abra o projeto do Apps Script, substitua o código por este e coloque o ID da planilha abaixo.
@@ -36,10 +37,12 @@ function doPost(event) {
   try {
     const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
     if (!sheet.getLastRow()) sheet.appendRow(HEADER);
-    // mesmo identificador = reenvio da mesma resposta; não duplica
-    if (!sheet.getRange('F:F').createTextFinder(id).matchEntireCell(true).findNext()) {
-      sheet.appendRow([new Date(), name, presenca, acompanhantes, safe(recado), id]);
-    }
+    // Mesmo identificador = a mesma pessoa (reenvio ou alteração da resposta):
+    // atualiza a linha existente em vez de criar outra.
+    const values = [new Date(), name, presenca, acompanhantes, safe(recado)];
+    const found = sheet.getRange('F:F').createTextFinder(id).matchEntireCell(true).findNext();
+    if (found) sheet.getRange(found.getRow(), 1, 1, values.length).setValues([values]);
+    else sheet.appendRow(values.concat(id));
     SpreadsheetApp.flush();
     return reply(true);
   } finally { lock.releaseLock(); }
