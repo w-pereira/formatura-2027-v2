@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>final_commit.exe · Formatura Wesley 2027</title>
+<meta name="description" content="Convite de formatura de Wesley Pereira da Silva, Ciência da Computação na PUCRS. Sábado, 6 de fevereiro de 2027, no Cenna.">
+<meta name="theme-color" content="#030405">
+
+<!-- Prévia ao compartilhar no WhatsApp, Instagram, Telegram etc. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="final_commit.exe">
+<meta property="og:title" content="final_commit.exe · Formatura do Wesley 2027">
+<meta property="og:description" content="Você recebeu um arquivo. Toque para executar. Sáb · 06/02/2027 · Cenna">
+<meta property="og:url" content="https://w-pereira.github.io/formatura-2027-v2/">
+<meta property="og:image" content="https://w-pereira.github.io/formatura-2027-v2/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Janela de terminal com o convite de formatura de Wesley Pereira da Silva, 2027">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app" data-state="intro">
+  <p class="sr-only" id="summary"></p>
+
+  <div class="stage" id="stage">
+    <div class="boot" id="boot" aria-hidden="true"></div>
+
+    <section class="win a" id="winA" data-title="formatura_2027">
+      <div class="content">
+        <h1 class="name" id="name"></h1>
+        <div class="course" id="course"></div>
+        <div class="dash" id="dash"></div>
+        <div class="grad" id="grad"></div>
+        <div class="year" id="year"></div>
+      </div>
+    </section>
+
+    <section class="win b" id="winB" data-title="cc.exe" aria-hidden="true">
+      <svg class="laptop" viewBox="0 0 160 110"><rect x="20" y="10" width="120" height="75" rx="5"/><path d="M20 85L5 99Q2 104 12 104H148Q158 104 155 99L140 85M65 95H95M65 34L48 47L65 60M95 34L112 47L95 60M87 29L73 65"/></svg>
+    </section>
+
+    <section class="win c" id="winC" data-title="merge">
+      <div class="content">
+        <div id="cmd"></div>
+        <div class="ok" id="ok"></div>
+        <div class="muted" id="countdown"></div>
+      </div>
+    </section>
+
+    <section class="win d" id="winD" data-title="mensagem">
+      <div class="content"><em id="msg"></em></div>
+    </section>
+
+    <section class="win e" id="winE" data-title="evento">
+      <div class="content">
+        <div class="eventline"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2V8M17 2V8M3 11H21"/></svg><span id="date"></span></div>
+        <div class="eventline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 13 4 9a8 8 0 1 1 16 0c0 4-8 13-8 13Z"/><circle cx="12" cy="9" r="2.5"/></svg><span id="place"></span></div>
+        <div class="eventline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6V12H17"/></svg><span id="time"></span></div>
+        <div class="actions" id="eventActions">
+          <a class="chip" id="mapLink" target="_blank" rel="noopener">↗ mapa</a>
+          <button class="chip" type="button" data-open="modal-cal">+ agenda</button>
+        </div>
+      </div>
+    </section>
+
+    <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+    <div class="intro" id="intro">
+      <p class="hello" id="hello"><span class="muted">você recebeu um arquivo:</span></p>
+      <div class="win show explorer">
+        <div class="bar"><i class="dot red"></i><i class="dot yellow"></i><i class="dot green"></i><span class="label">arquivos</span></div>
+        <div class="tree">
+          <div class="folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>formatura_2027/</div>
+          <ul>
+            <li><button class="file" type="button" data-open="modal-log">trajetoria.md</button></li>
+            <li><button class="file" type="button" data-open="modal-contrib">CONTRIBUTORS.md</button></li>
+            <li><span class="file dir">ciencia_da_computacao/</span></li>
+            <li class="exe-row">
+              <button class="file exe" type="button" id="exe">final_commit.exe</button>
+              <svg class="pointer" viewBox="0 0 20 26" aria-hidden="true"><path d="M1 1l2 22 6-7 5 9 4-2-5-9 9-1z"/></svg>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <button class="btn primary start" type="button" id="start">▶ Executar</button>
+    </div>
+  </div>
+
+  <nav class="controls" aria-label="Controles do convite">
+    <button class="btn primary rsvp" type="button" id="rsvpBtn" data-open="modal-rsvp">Confirmar presença</button>
+    <button class="btn" type="button" id="skip">⏭ Pular</button>
+    <button class="btn" type="button" id="replay">↻ Reproduzir</button>
+    <button class="btn" type="button" id="mute" aria-pressed="false">♪ som: ligado</button>
+  </nav>
+
+  <footer class="files">
+    <button type="button" data-open="modal-log">trajetoria.md</button>
+    <span aria-hidden="true">·</span>
+    <button type="button" data-open="modal-contrib">CONTRIBUTORS.md</button>
+  </footer>
+</main>
+
+<!-- Confirmação de presença -->
+<div class="modal" id="modal-rsvp" role="dialog" aria-modal="true" aria-labelledby="rsvpTitle" hidden>
+  <div class="win show modal-win">
+    <header class="bar"><button class="dot red close" type="button" data-close aria-label="Fechar"></button><i class="dot yellow"></i><i class="dot green"></i><h2 class="label" id="rsvpTitle">confirmar_presenca.sh</h2></header>
+    <div class="modal-body">
+      <div id="rsvpDone" hidden>
+        <p class="done-msg" id="doneMsg"></p>
+        <button class="btn" type="button" id="changeRsvp">Alterar resposta</button>
+      </div>
+      <form id="rsvpForm" novalidate>
+        <label for="guest">Nome completo</label>
+        <input id="guest" name="name" autocomplete="name" maxlength="150" required>
+
+        <fieldset class="choice">
+          <legend>Você vai?</legend>
+          <label><input type="radio" name="presenca" value="sim" checked><span>Vou, com certeza!</span></label>
+          <label><input type="radio" name="presenca" value="nao"><span>Não poderei ir</span></label>
+        </fieldset>
+
+        <div id="companionsRow" class="row">
+          <label for="companions">Acompanhantes</label>
+          <select id="companions" name="acompanhantes"></select>
+        </div>
+
+        <label for="note">Deixe um recado <small>(opcional)</small></label>
+        <textarea id="note" name="recado" maxlength="300" rows="3"></textarea>
+
+        <button class="btn primary" type="submit" id="send">Enviar resposta</button>
+      </form>
+      <p role="status" id="notice" class="notice"></p>
+    </div>
+  </div>
+</div>
+
+<!-- trajetoria.md -->
+<div class="modal" id="modal-log" role="dialog" aria-modal="true" aria-labelledby="logTitle" hidden>
+  <div class="win show modal-win">
+    <header class="bar"><button class="dot red close" type="button" data-close aria-label="Fechar"></button><i class="dot yellow"></i><i class="dot green"></i><h2 class="label" id="logTitle">trajetoria.md</h2></header>
+    <div class="modal-body">
+      <p class="muted">$ git log --oneline</p>
+      <ol class="log" id="log"></ol>
+    </div>
+  </div>
+</div>
+
+<!-- CONTRIBUTORS.md -->
+<div class="modal" id="modal-contrib" role="dialog" aria-modal="true" aria-labelledby="contribTitle" hidden>
+  <div class="win show modal-win">
+    <header class="bar"><button class="dot red close" type="button" data-close aria-label="Fechar"></button><i class="dot yellow"></i><i class="dot green"></i><h2 class="label" id="contribTitle">CONTRIBUTORS.md</h2></header>
+    <div class="modal-body">
+      <p class="md-h"># Contributors</p>
+      <p class="muted">Este projeto não teria compilado sem:</p>
+      <ul class="contrib" id="contrib"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- Adicionar à agenda -->
+<div class="modal" id="modal-cal" role="dialog" aria-modal="true" aria-labelledby="calTitle" hidden>
+  <div class="win show modal-win">
+    <header class="bar"><button class="dot red close" type="button" data-close aria-label="Fechar"></button><i class="dot yellow"></i><i class="dot green"></i><h2 class="label" id="calTitle">agendar.sh</h2></header>
+    <div class="modal-body stack">
+      <p class="muted" id="calInfo"></p>
+      <a class="btn primary" id="gcal" target="_blank" rel="noopener">Google Agenda</a>
+      <a class="btn" id="ics" download="formatura-2027.ics">iPhone / Outlook (.ics)</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

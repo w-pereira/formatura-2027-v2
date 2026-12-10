@@ -1,0 +1,60 @@
+# final_commit.exe — convite de formatura (v2)
+
+Nova versão do convite de [formatura-2027](https://github.com/w-pereira/formatura-2027), criada para comparar com a original.
+
+![Prévia](img/og.png)
+
+## O que mudou em relação à v1
+
+**Correções**
+- **Funciona em celulares antigos:** a unidade `cqw` (só a partir do iOS 16) foi trocada por uma unidade própria (`--u`). `AbortSignal.timeout`, `crypto.randomUUID`, `<dialog>` e `:has()` ganharam alternativas compatíveis.
+- **A confirmação não cobre mais o convite:** agora há um botão fixo **Confirmar presença** que pisca quando a animação termina, em vez de uma janela abrindo sozinha.
+- **Prévia no WhatsApp:** tags Open Graph com imagem (`img/og.png`), favicon e ícone para a tela inicial do iPhone.
+- **Tamanho dos textos:** nada fica abaixo de ~11px no celular.
+- **Ocupa a tela toda:** o palco se ajusta à altura e à largura, sem sobrar faixa preta.
+- O botão "Ver convite completo" some depois que o convite já está completo.
+
+**Evento**
+- Data por extenso (`sáb · 06 fev 2027`).
+- Botão **↗ mapa** (Google Maps) e **+ agenda** (Google Agenda ou arquivo .ics para iPhone e Outlook).
+- Contagem regressiva no terminal: `# faltam N dias para o deploy`.
+
+**Confirmação de presença**
+- Opção "Vou" ou "Não poderei ir", número de acompanhantes e recado opcional.
+- O aparelho lembra que a pessoa já respondeu, com opção de alterar a resposta.
+- **Link personalizado:** `.../?para=Maria%20Souza` abre com "Olá, Maria!" e já preenche o nome.
+
+**No tema**
+- `trajetoria.md` clicável, mostrando um `git log` da graduação.
+- `CONTRIBUTORS.md` com agradecimentos.
+- Confete de `0`s e `1`s quando o merge conclui.
+- Mensagem escondida no console para quem abrir o DevTools.
+
+**Visual**
+- Fonte JetBrains Mono, a mesma no Android, no iPhone e no PC (antes era Consolas, que não existe no celular).
+- Fundo com grade de pontos e brilho azul, linhas de monitor CRT sutis, janela ativa destacada.
+- Explorador de arquivos refeito em HTML, com arquivos clicáveis.
+- Respeita "reduzir movimento" do sistema.
+
+## Estrutura
+
+```
+index.html          página
+css/style.css       visual
+js/config.js        ← TEXTOS, DATA, LOCAL, TRAJETÓRIA (edite aqui)
+js/app.js           animação, confirmação, agenda
+img/                prévia do WhatsApp e ícones
+apps-script/Code.gs backend da confirmação (Google Apps Script)
+```
+
+## Antes de divulgar
+
+1. **Atualize o Apps Script** com `apps-script/Code.gs`, editando a implantação atual para a URL não mudar.
+   O script antigo provavelmente ignora os campos novos. Se não for atualizado, quem marcar "Não poderei ir" pode aparecer na planilha como confirmado.
+2. Em `js/config.js`, preencha `evento.endereco` e `evento.mapa` com o endereço do Cenna e, quando souber, `evento.horario`.
+3. Troque os itens de exemplo de `trajetoria` pela sua história.
+4. Ative o GitHub Pages (Settings → Pages → branch `main`, pasta `/root`).
+   O convite fica em `https://w-pereira.github.io/formatura-2027-v2/`.
+   Se publicar em outro endereço, ajuste `og:url` e `og:image` no `index.html`.
+
+> Esta versão usa o mesmo endpoint de confirmação da v1. Testes enviados por aqui entram na mesma planilha.
