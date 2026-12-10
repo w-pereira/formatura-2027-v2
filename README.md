@@ -49,8 +49,9 @@ apps-script/Code.gs backend da confirmação (Google Apps Script)
 
 ## Antes de divulgar
 
-1. **Atualize o Apps Script** com `apps-script/Code.gs`, editando a implantação atual para a URL não mudar.
-   O script antigo provavelmente ignora os campos novos. Se não for atualizado, quem marcar "Não poderei ir" pode aparecer na planilha como confirmado.
+1. ~~Atualizar o Apps Script~~ — feito em 10/12/2026 (versão 2 da implantação, mesma URL).
+   Planilha: `Data e hora | Nome completo | Presença | Acompanhantes | Recado | Identificador`, com a linha verde para quem vai.
+   O `apps-script/Code.gs` deste repositório é a mesma versão, sem o ID da planilha.
 2. Em `js/config.js`, preencha `evento.endereco` e `evento.mapa` com o endereço do Cenna e, quando souber, `evento.horario`.
 3. Troque os itens de exemplo de `trajetoria` pela sua história.
 4. Ative o GitHub Pages (Settings → Pages → branch `main`, pasta `/root`).

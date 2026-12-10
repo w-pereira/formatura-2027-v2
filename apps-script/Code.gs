@@ -1,56 +1,68 @@
 /**
  * Backend da confirmação de presença (Google Apps Script).
  *
- * Como usar:
- * 1. Abra a planilha que recebe as confirmações → Extensões → Apps Script.
- * 2. Substitua o código por este arquivo e salve.
- * 3. Implantar → Gerenciar implantações → editar a implantação atual → Nova versão.
- *    (Executar como: você · Quem pode acessar: qualquer pessoa.)
- *    Editando a implantação existente, a URL continua a mesma e o js/config.js não muda.
+ * Colunas da planilha (primeira aba):
+ *   A Data e hora | B Nome completo | C Presença | D Acompanhantes | E Recado | F Identificador
  *
- * Campos recebidos: name, id, presenca (sim|nao), acompanhantes, recado.
+ * Funciona com as duas versões do convite:
+ *   - v1 envia só name e id → a linha entra como "Vai".
+ *   - v2 envia também presenca (sim|nao), acompanhantes e recado.
+ *
+ * Como atualizar:
+ * 1. Abra o projeto do Apps Script, substitua o código por este e coloque o ID da planilha abaixo.
+ * 2. Rode configurarCores() uma vez (deixa verde a linha de quem vai).
+ * 3. Implantar → Gerenciar implantações → lápis na implantação atual →
+ *    Versão: "Nova versão" → Implantar. Assim a URL continua a mesma.
  */
-const SHEET_NAME = 'Confirmacoes';
-const HEADER = ['Data', 'Nome', 'Presença', 'Acompanhantes', 'Recado', 'ID'];
+const SPREADSHEET_ID = 'COLE_AQUI_O_ID_DA_PLANILHA';
+const HEADER = ['Data e hora', 'Nome completo', 'Presença', 'Acompanhantes', 'Recado', 'Identificador'];
 
-function doPost(e) {
+function doPost(event) {
+  const p = (event && event.parameter) || {};
+  const name = String(p.name || '').trim().replace(/\s+/g, ' ');
+  const id = String(p.id || '');
+  const valid = /^[\p{L}\p{M}’'.-]+(?: [\p{L}\p{M}’'.-]+)+$/u.test(name) &&
+    name.split(' ').every(part => /\p{L}/u.test(part)) && /^\p{L}/u.test(name);
+  if (!valid || name.length > 150 || !/^[a-f0-9-]{36}$/i.test(id)) return reply(false);
+
+  const vai = p.presenca !== 'nao';
+  const presenca = vai ? 'Vai' : 'Não vai';
+  // a v1 não pergunta acompanhantes: fica em branco
+  const acompanhantes = !vai ? 0 : (p.acompanhantes === undefined ? '' : Math.max(0, Math.min(10, parseInt(p.acompanhantes, 10) || 0)));
+  const recado = String(p.recado || '').trim().slice(0, 300);
+
   const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  lock.waitLock(15000);
   try {
-    const p = (e && e.parameter) || {};
-    const name = String(p.name || '').replace(/\s+/g, ' ').trim().slice(0, 150);
-    const id = String(p.id || '').slice(0, 64);
-    if (!name || !id) return json({ ok: false, error: 'dados incompletos' });
-
-    const presenca = p.presenca === 'nao' ? 'Não vai' : 'Vai';
-    const acompanhantes = presenca === 'Vai' ? Math.max(0, Math.min(10, parseInt(p.acompanhantes, 10) || 0)) : 0;
-    const recado = String(p.recado || '').trim().slice(0, 300);
-
-    const ss = SpreadsheetApp.getActive();
-    let sheet = ss.getSheetByName(SHEET_NAME);
-    if (!sheet) {
-      sheet = ss.insertSheet(SHEET_NAME);
-      sheet.appendRow(HEADER);
-      sheet.setFrozenRows(1);
+    const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
+    if (!sheet.getLastRow()) sheet.appendRow(HEADER);
+    // mesmo identificador = reenvio da mesma resposta; não duplica
+    if (!sheet.getRange('F:F').createTextFinder(id).matchEntireCell(true).findNext()) {
+      sheet.appendRow([new Date(), name, presenca, acompanhantes, safe(recado), id]);
     }
+    SpreadsheetApp.flush();
+    return reply(true);
+  } finally { lock.releaseLock(); }
+}
 
-    // Mesmo ID = reenvio da mesma resposta (ex.: internet instável). Não duplica.
-    const last = sheet.getLastRow();
-    if (last > 1) {
-      const ids = sheet.getRange(2, 6, last - 1, 1).getValues().map(function (r) { return r[0]; });
-      if (ids.indexOf(id) !== -1) return json({ ok: true, duplicate: true });
-    }
-
-    sheet.appendRow([new Date(), safe(name), presenca, acompanhantes, safe(recado), id]);
-    return json({ ok: true });
-  } finally {
-    lock.releaseLock();
-  }
+// Rode uma vez pelo editor: pinta de verde a linha inteira de quem marcou "Vai".
+function configurarCores() {
+  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
+  const rules = sheet.getConditionalFormatRules().filter(function (r) {
+    const c = r.getBooleanCondition();
+    return !(c && String(c.getCriteriaValues()[0]).indexOf('$C2="Vai"') !== -1);
+  });
+  rules.push(SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied('=$C2="Vai"')
+    .setBackground('#c8ecd4')
+    .setRanges([sheet.getRange('A2:F')])
+    .build());
+  sheet.setConditionalFormatRules(rules);
 }
 
 // Impede que um texto começando com = + - @ vire fórmula na planilha.
 function safe(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
 
-function json(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+function reply(ok) {
+  return ContentService.createTextOutput(JSON.stringify({ ok: ok })).setMimeType(ContentService.MimeType.JSON);
 }
