@@ -393,10 +393,18 @@
     setTimeout(function () { c.abort(); }, ms);
     return c.signal;
   }
-  function validName(name) {
-    var words = name.split(' ').filter(function (w) { return /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(w); });
-    return words.length >= 2 && /^[A-Za-zÀ-ÖØ-öø-ÿ]/.test(name);
+  // Mesma regra do Apps Script: só letras (com acento), espaço, apóstrofo, ponto e hífen; nome e sobrenome.
+  var NAME_RE;
+  try { NAME_RE = new RegExp("^[\\p{L}\\p{M}\u2019'.-]+(?: [\\p{L}\\p{M}\u2019'.-]+)+$", 'u'); }
+  catch (e) { NAME_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ\u2019'.-]+(?: [A-Za-zÀ-ÖØ-öø-ÿ\u2019'.-]+)+$/; } // navegadores antigos
+  function nameProblem(name) {
+    if (name.split(' ').length < 2) return 'Inclua seu nome e sobrenome.';
+    if (/[0-9]/.test(name)) return 'Use só letras no nome, sem números.';
+    var ok = NAME_RE.test(name) && name.split(' ').every(function (w) { return /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(w) || /[^\x00-\x7F]/.test(w); });
+    if (!ok) return 'Use só letras no nome, sem símbolos.';
+    return '';
   }
+
   // Sempre o mesmo identificador para a mesma pessoa neste aparelho.
   // Assim, ao alterar a resposta, o script atualiza a linha existente em vez de criar outra.
   function rsvpId() {
@@ -460,7 +468,8 @@
   form.onsubmit = async function (e) {
     e.preventDefault();
     var name = $('guest').value.replace(/\s+/g, ' ').trim();
-    if (!validName(name)) { say('Inclua seu nome e sobrenome.', true); $('guest').focus(); return; }
+    var problem = nameProblem(name);
+    if (problem) { say(problem, true); $('guest').focus(); return; }
     var presenca = presencaValue();
     var acompanhantes = presenca === 'sim' ? $('companions').value : '0';
     var recado = $('note').value.trim().slice(0, 300);
@@ -479,6 +488,7 @@
         signal: timeoutSignal(45000)
       });
       var json = res.ok ? await res.json() : null;
+      if (json && json.ok === false) { say('Não foi possível registrar com esse nome. Confira se tem nome e sobrenome, só com letras.', true); $('guest').focus(); return; }
       if (!json || json.ok !== true) throw new Error('falhou');
       store(RSVP_KEY, { id: requestId, name: name, presenca: presenca, acompanhantes: acompanhantes, recado: recado, at: Date.now() });
       say('');
