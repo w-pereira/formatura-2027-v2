@@ -24,6 +24,13 @@ window.CONVITE = {
     maxAcompanhantes: 3
   },
 
+  // Vídeo que aparece no "Windows Media Player" para quem confirma que vai.
+  // Vazio = o player mostra "vídeo em breve".
+  video: {
+    src: '',                          // ex.: 'video/mensagem.mp4' (arquivo dentro da pasta video/)
+    poster: ''                        // imagem opcional antes do play (ex.: 'img/capa-video.jpg')
+  },
+
   // EXEMPLO — troque pela sua história. O primeiro item é o mais recente.
   trajetoria: [
     { hash: 'f1a1c0d', msg: 'merge: formatura_2027 → main', tag: 'HEAD -> main' },

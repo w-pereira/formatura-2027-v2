@@ -347,6 +347,9 @@ main {
   padding: 12px 16px 4px;
 }
 .controls .rsvp { flex: 1 1 100%; max-width: 360px; }
+/* o botão de confirmar só aparece depois que a janela do evento termina de ser escrita (como na v1) */
+[data-state="intro"] #rsvpBtn,
+[data-state="playing"] #rsvpBtn,
 [data-state="intro"] #replay,
 [data-state="playing"] #replay,
 [data-state="done"] #skip { display: none; }

@@ -355,6 +355,10 @@
 
   /* ---------------- Confirmação de presença ---------------- */
   var RSVP_KEY = 'fc_rsvp';
+  // Modo de teste (só no seu computador, com ?teste no endereço): não envia nada para a planilha
+  // e começa sempre sem resposta salva.
+  var TESTE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]teste\b/.test(location.search);
+  if (TESTE) { try { localStorage.removeItem(RSVP_KEY); } catch (e) {} }
   var ID_KEY = 'fc_rsvp_id'; // identificador deste aparelho: o mesmo em todas as respostas
   var form = $('rsvpForm'), notice = $('notice');
   var memId = '';            // reserva, se o navegador não deixar salvar
@@ -418,6 +422,7 @@
         ? 'Obrigado por avisar, ' + saved.name.split(' ')[0] + '. Vai fazer falta!'
         : 'Presença confirmada, ' + saved.name.split(' ')[0] + '! Nos vemos em ' + dataCurta + '.';
       $('rsvpDone').hidden = false;
+      $('watchBtn').hidden = saved.presenca === 'nao' || !window.XP;
       form.hidden = true;
     } else {
       btn.textContent = 'Confirmar presença';
@@ -427,6 +432,14 @@
       $('send').textContent = 'Enviar resposta';
     }
   }
+
+  // Surpresa para quem vai: inicialização do Windows XP + vídeo (js/xp.js)
+  function surpresa() {
+    var m = $('modal-rsvp');
+    if (!m.hidden) closeModal(m);
+    window.XP.start({ muted: muted });
+  }
+  $('watchBtn').onclick = function () { window.XP.prime(); surpresa(); };
 
   $('changeRsvp').onclick = function () {
     var saved = store(RSVP_KEY) || {};
@@ -452,13 +465,14 @@
     var acompanhantes = presenca === 'sim' ? $('companions').value : '0';
     var recado = $('note').value.trim().slice(0, 300);
     var requestId = rsvpId();
+    if (presenca === 'sim' && window.XP) window.XP.prime(); // ainda dentro do clique: libera o som no celular
 
     $('send').disabled = true;
     say('Enviando…');
     try {
       var body = 'name=' + encodeURIComponent(name) + '&id=' + encodeURIComponent(requestId) +
         '&presenca=' + presenca + '&acompanhantes=' + acompanhantes + '&recado=' + encodeURIComponent(recado);
-      var res = await fetch(C.rsvp.endpoint, {
+      var res = TESTE ? await wait(700).then(function () { return new Response('{"ok":true}'); }) : await fetch(C.rsvp.endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
         body: body,
@@ -469,6 +483,7 @@
       store(RSVP_KEY, { id: requestId, name: name, presenca: presenca, acompanhantes: acompanhantes, recado: recado, at: Date.now() });
       say('');
       renderRsvp();
+      if (presenca === 'sim' && window.XP) setTimeout(surpresa, 2000);
     } catch (err) {
       say('Não foi possível enviar. Verifique a internet e tente novamente.', true);
     } finally {

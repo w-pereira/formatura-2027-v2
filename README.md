@@ -43,13 +43,29 @@ index.html          página
 css/style.css       visual
 js/config.js        ← TEXTOS, DATA, LOCAL, TRAJETÓRIA (edite aqui)
 js/app.js           animação, confirmação, agenda
-img/                prévia do WhatsApp e ícones
+js/xp.js, css/xp.css surpresa do Windows XP para quem confirma "Vou"
+audio/xp-startup.mp3 som de inicialização (tirado do vídeo de referência)
+img/                prévia do WhatsApp, ícones e papel de parede da surpresa
+video/              coloque aqui o vídeo da mensagem
 apps-script/Code.gs backend da confirmação (Google Apps Script)
 ```
 
+## Surpresa para quem vai
+
+Quem confirma "Vou, com certeza!" vê, 2 segundos depois, em tela cheia:
+inicialização do Windows XP (com o som) → tela "bem-vindo" → área de trabalho → Windows Media Player com o vídeo.
+Depois disso, o botão "▶ Assistir mensagem" fica junto de "Presença confirmada" para rever. Quem responde "Não poderei ir" não vê.
+
+**Para colocar o vídeo:** salve o arquivo em `video/` (ex.: `video/mensagem.mp4`, de preferência até ~20 MB)
+e preencha `video.src` em `js/config.js`. Enquanto estiver vazio, o player mostra "vídeo em breve".
+
+**Para testar sem gravar na planilha:** rode o site no computador e abra com `?teste` no endereço
+(ex.: `http://localhost:8765/?teste`). Nesse modo o envio é simulado e cada recarregamento começa sem resposta salva.
+Só funciona em `localhost`; no site publicado o `?teste` não faz nada.
+
 ## Ao editar
 
-Depois de mudar `css/style.css`, `js/config.js` ou `js/app.js`, aumente o número `?v=` desses arquivos no `index.html` (ex.: `?v=3` → `?v=4`).
+Depois de mudar `css/style.css`, `css/xp.css`, `js/config.js`, `js/xp.js` ou `js/app.js`, aumente o número `?v=` desses arquivos no `index.html` (ex.: `?v=3` → `?v=4`).
 Assim quem já abriu o convite recebe a versão nova, em vez da guardada no cache do navegador.
 
 ## Antes de divulgar
