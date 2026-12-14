@@ -15,6 +15,8 @@
   var POSTER = (C.video && C.video.poster) || '';
   var SOUND_URL = 'audio/xp-startup.mp3';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var CRASH_MS = reduce ? 1400 : 3000;  // tela "CRITICAL ERROR" antes de tudo
+  var CRASH_BLACK_MS = 800;             // tela preta entre o erro e a inicialização
   var BOOT_MS = reduce ? 1500 : 3600;   // logo + barrinha
   var BLACK_MS = reduce ? 200 : 700;    // tela preta entre a inicialização e o "bem-vindo"
   var WELCOME_MS = reduce ? 900 : 1900; // tela azul "bem-vindo"
@@ -113,6 +115,7 @@
     '<svg viewBox="0 0 16 16"><rect x="2" y="3" width="9" height="7" fill="#cfe6ff" stroke="#fff"/><rect x="5" y="6" width="9" height="7" fill="#9fd0ff" stroke="#fff"/></svg>';
 
   /* ---------------- Montagem ---------------- */
+  var crash, errBox, errBase, errSl, blks, glitchTimer = null;
   var root, boot, welcome, desk, win, screen, video, playBtn, stopBtn, muteBtn, seek, vol, statusEl, timeEl, taskBtn, clockEl;
   var open = false, timers = [], lastFocus = null, glitched = false;
 
@@ -124,7 +127,13 @@
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
     root.setAttribute('aria-label', 'Mensagem especial para quem confirmou presença');
+    var errLayer = function (cls) {
+      return '<div class="xp-err-l ' + cls + '"><svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 7 93 83H7z" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linejoin="round"/>' +
+        '<rect x="45.5" y="31" width="9" height="30" rx="3" fill="currentColor"/><circle cx="50" cy="71" r="5.2" fill="currentColor"/></svg><span>CRITICAL ERROR</span></div>';
+    };
     root.innerHTML =
+      '<div class="xp-crash" hidden><div class="xp-err">' + errLayer('base') + errLayer('sl1') + errLayer('sl2') + '</div>' +
+        '<i class="xp-blk"></i><i class="xp-blk"></i></div>' +
       '<div class="xp-boot">' +
         '<div class="xp-logo">' +
           '<div class="xp-flag">' + flagSVG('xpf') + '</div>' +
@@ -181,6 +190,8 @@
     document.body.appendChild(root);
 
     var q = function (s) { return root.querySelector(s); };
+    crash = q('.xp-crash'); errBox = q('.xp-err'); errBase = q('.xp-err-l.base');
+    errSl = [q('.xp-err-l.sl1'), q('.xp-err-l.sl2')]; blks = root.querySelectorAll('.xp-blk');
     boot = q('.xp-boot'); welcome = q('.xp-welcome'); desk = q('.xp-desk'); win = q('.xp-wmp'); screen = q('.xp-screen');
     video = q('video');
     playBtn = q('.xp-play'); stopBtn = q('.xp-stop'); muteBtn = q('.xp-mute');
@@ -285,6 +296,90 @@
     else if (el && el.webkitEnterFullscreen) { try { el.webkitEnterFullscreen(); } catch (e) {} }
   }
 
+  /* ---------------- Tela "CRITICAL ERROR" com glitch ---------------- */
+  var TEXT = 'CRITICAL ERROR';
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  // ruído digital curto (sintetizado na hora, sem arquivo)
+  function crashSound(kind) {
+    if (!ctx || ctx.state !== 'running') return;
+    try {
+      var t0 = ctx.currentTime, dur = kind === 'off' ? 0.18 : rnd(0.04, 0.13);
+      var n = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * dur)), ctx.sampleRate), d = n.getChannelData(0);
+      var hold = 0, v = 0, step = Math.floor(rnd(4, 40)); // "bitcrush": repete amostras para soar digital
+      for (var i = 0; i < d.length; i++) { if (hold-- <= 0) { v = Math.random() * 2 - 1; hold = step; } d[i] = v; }
+      var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = n; f.type = 'bandpass'; f.frequency.value = kind === 'off' ? 180 : rnd(500, 4200); f.Q.value = 0.8;
+      g.gain.setValueAtTime(kind === 'off' ? 0.35 : rnd(0.08, 0.2), t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t0); src.stop(t0 + dur + 0.02);
+      if (kind !== 'off' && Math.random() < 0.4) { // bipe quadrado junto, de vez em quando
+        var o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = 'square'; o.frequency.value = pick([110, 220, 440, 880, 1760]);
+        og.gain.setValueAtTime(0.05, t0); og.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        o.connect(og); og.connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+      }
+    } catch (e) {}
+  }
+
+  function resetErr() {
+    errBox.style.transform = ''; errBox.style.filter = ''; errBox.style.opacity = '';
+    errBase.style.clipPath = errBase.style.webkitClipPath = ''; errBase.style.transform = '';
+    errBase.querySelector('span').textContent = TEXT; errBase.querySelector('svg').style.visibility = '';
+    errSl.forEach(function (l) { l.style.opacity = 0; });
+    Array.prototype.forEach.call(blks, function (b) { b.style.opacity = 0; });
+  }
+  function clip(el, top, bottom) { var c = 'inset(' + top + '% 0 ' + bottom + '% 0)'; el.style.clipPath = c; el.style.webkitClipPath = c; }
+
+  function glitchFrame(withSound) {
+    resetErr();
+    var r = Math.random();
+    // posição: na maior parte do tempo perto do centro; às vezes pula para longe
+    var x = rnd(-3, 3), y = rnd(-2, 2);
+    if (r < 0.22) { x = rnd(-28, 28); y = rnd(-22, 22); }
+    errBox.style.transform = 'translate(calc(-50% + ' + x + 'vw), calc(-50% + ' + y + 'vh))';
+    var loud = false;
+    if (r < 0.40 && r >= 0.22) { // fatias deslocadas
+      errSl.forEach(function (l) {
+        var a = rnd(0, 80); clip(l, a, Math.max(0, 100 - a - rnd(6, 22)));
+        l.style.transform = 'translateX(' + rnd(-24, 24) + 'px)'; l.style.opacity = 1;
+      });
+      clip(errBase, rnd(0, 30), rnd(0, 30)); loud = true;
+    } else if (r < 0.48) { // pisca verde
+      errBox.style.filter = 'hue-rotate(120deg) saturate(1.6)'; loud = true;
+    } else if (r < 0.56) { // texto cortado
+      errBase.querySelector('span').textContent = pick(['CRITICAL ER', 'CRI', 'CRITICAL ERR', 'CRITICAL']);
+      if (Math.random() < 0.5) errBase.querySelector('svg').style.visibility = 'hidden';
+    } else if (r < 0.62) { // some por um instante
+      errBox.style.opacity = 0; loud = true;
+    } else if (r < 0.70) { // triângulo "quebrado" em faixas
+      errBase.style.transform = 'skewX(' + rnd(-18, 18) + 'deg)';
+      errSl[0].style.opacity = 1; clip(errSl[0], rnd(10, 60), rnd(10, 30));
+      errSl[0].style.transform = 'translateX(' + rnd(-40, 40) + 'px) scaleX(' + rnd(1.1, 1.6) + ')'; loud = true;
+    }
+    if (Math.random() < 0.18) { // blocos cinza de "tela corrompida"
+      Array.prototype.forEach.call(blks, function (b) {
+        if (Math.random() < 0.6) {
+          b.style.left = rnd(0, 70) + '%'; b.style.top = rnd(0, 70) + '%'; b.style.width = rnd(15, 45) + '%'; b.style.height = rnd(10, 45) + '%'; b.style.opacity = 1;
+        }
+      });
+    }
+    if (withSound && loud) crashSound();
+  }
+
+  function startGlitch(withSound) {
+    stopGlitch();
+    resetErr();
+    if (reduce) return; // movimento reduzido: só a mensagem parada
+    if (withSound) crashSound();
+    (function loop() {
+      glitchFrame(withSound);
+      glitchTimer = setTimeout(loop, rnd(55, 140));
+    })();
+  }
+  function stopGlitch() { if (glitchTimer) clearTimeout(glitchTimer); glitchTimer = null; }
+
   /* ---------------- Abrir / fechar ---------------- */
   function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
   function clock() { var d = new Date(); clockEl.textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -297,7 +392,8 @@
     lastFocus = document.activeElement;
     timers.forEach(clearTimeout); timers = [];
     root.classList.remove('closing');
-    boot.classList.remove('off'); boot.hidden = false;
+    crash.hidden = false; boot.hidden = true;
+    boot.classList.remove('off');
     welcome.classList.remove('on', 'off'); welcome.hidden = true;
     desk.classList.remove('on', 'ready');
     win.classList.remove('on', 'minimized'); taskBtn.classList.remove('is-min');
@@ -308,8 +404,11 @@
     root.focus && root.setAttribute('tabindex', '-1');
     root.focus();
 
-    var t = BOOT_MS;
-    later(function () { boot.classList.add('off'); }, t);                        // logo some
+    startGlitch(!opts.muted);                                                    // "CRITICAL ERROR"
+    var t = CRASH_MS;
+    later(function () { stopGlitch(); crash.hidden = true; if (!opts.muted) crashSound('off'); }, t);
+    later(function () { boot.hidden = false; }, t += CRASH_BLACK_MS);            // inicialização do XP
+    later(function () { boot.classList.add('off'); }, t += BOOT_MS);             // logo some
     later(function () { boot.hidden = true; welcome.hidden = false; }, t += 250);
     later(function () { welcome.classList.add('on'); }, t += BLACK_MS);           // "bem-vindo"
     later(function () { welcome.classList.add('off'); }, t += WELCOME_MS);
@@ -330,6 +429,7 @@
     if (!open) return;
     open = false;
     timers.forEach(clearTimeout); timers = [];
+    stopGlitch();
     stopSound();
     if (video) video.pause();
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();

@@ -53,7 +53,7 @@ apps-script/Code.gs backend da confirmação (Google Apps Script)
 ## Surpresa para quem vai
 
 Quem confirma "Vou, com certeza!" vê, 2 segundos depois, em tela cheia:
-inicialização do Windows XP (com o som) → tela "bem-vindo" → área de trabalho → Windows Media Player com o vídeo.
+tela "CRITICAL ERROR" com glitch → inicialização do Windows XP (com o som) → tela "bem-vindo" → área de trabalho → Windows Media Player com o vídeo.
 Depois disso, o botão "▶ Assistir mensagem" fica junto de "Presença confirmada" para rever. Quem responde "Não poderei ir" não vê.
 
 **Para colocar o vídeo:** salve o arquivo em `video/` (ex.: `video/mensagem.mp4`, de preferência até ~20 MB)

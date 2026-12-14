@@ -18,6 +18,29 @@ html.xp-open, html.xp-open body { overflow: hidden; }
 .xp.closing { opacity: 0; }
 .xp button { font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
 
+/* ---------- Tela "CRITICAL ERROR" (antes da inicialização) ---------- */
+.xp-crash { position: absolute; inset: 0; background: #000; overflow: hidden; }
+.xp-err {
+  position: absolute; left: 50%; top: 46%;
+  width: min(58vw, 300px);
+  transform: translate(-50%, -50%);
+  color: #ff1414;
+}
+.xp-err::before { /* brilho vermelho escuro atrás, como na referência */
+  content: ''; position: absolute; inset: -22% -16%;
+  background: radial-gradient(closest-side, rgba(150, 0, 0, .42), rgba(70, 0, 0, .22) 62%, rgba(0, 0, 0, 0));
+}
+.xp-err-l { display: flex; flex-direction: column; align-items: center; }
+.xp-err-l.sl1, .xp-err-l.sl2 { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.xp-err-l.sl2 { color: #ff3b3b; }
+.xp-err-l svg { width: 66%; height: auto; display: block; filter: drop-shadow(0 0 6px rgba(255, 0, 0, .55)); }
+.xp-err-l span {
+  margin-top: 2%; white-space: nowrap;
+  font: 900 min(7.4vw, 38px)/1 'Arial Black', 'Arial', Helvetica, sans-serif; letter-spacing: .01em;
+  text-shadow: 0 0 8px rgba(255, 0, 0, .6);
+}
+.xp-blk { position: absolute; opacity: 0; background: rgba(60, 60, 60, .35); mix-blend-mode: screen; pointer-events: none; }
+
 /* ---------- Tela de inicialização ---------- */
 .xp-boot {
   position: absolute; inset: 0; background: #000;
