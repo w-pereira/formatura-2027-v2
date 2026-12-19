@@ -12,7 +12,7 @@ window.CONVITE = {
 
   evento: {
     data: '2027-02-06',        // AAAA-MM-DD
-    horario: null,             // ex.: '19:30'. Enquanto for null aparece "Horário a definir"
+    horario: '18:30',          // ex.: '19:30'. Se for null aparece "Horário a definir"
     duracaoHoras: 5,           // usado na agenda quando houver horário
     local: 'Cenna',
     endereco: '',              // TODO: endereço completo (aparece na agenda)
