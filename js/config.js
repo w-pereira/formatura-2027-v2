@@ -27,8 +27,8 @@ window.CONVITE = {
   // Vídeo que aparece no "Windows Media Player" para quem confirma que vai.
   // Vazio = o player mostra "vídeo em breve".
   video: {
-    src: '',                          // ex.: 'video/mensagem.mp4' (arquivo dentro da pasta video/)
-    poster: ''                        // imagem opcional antes do play (ex.: 'img/capa-video.jpg')
+    src: 'video/mensagem.mp4',        // ex.: 'video/mensagem.mp4' (arquivo dentro da pasta video/)
+    poster: 'video/mensagem.jpg'      // imagem opcional antes do play (ex.: 'img/capa-video.jpg')
   },
 
   // EXEMPLO — troque pela sua história. O primeiro item é o mais recente.
